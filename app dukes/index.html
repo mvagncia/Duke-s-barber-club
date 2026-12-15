@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#222222">
+  <meta name="description" content="Reserva tu cita y descubre Duke's Barber Club en Bogotá.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Duke's Barber">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <title>Duke's Barber Club — Bogotá</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="src/storageAdapter.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Duke's Barber Club, inicio">
+      <img class="brand-mark" src="assets/dukeslogoeditable.svg.svg" data-logo-fallback="assets/LOGO%20GRIS.png" alt="" aria-hidden="true">
+      <span class="brand-name">DUKE'S <span>BARBER CLUB</span></span>
+    </a>
+    <div class="branch-label"><span class="live-dot"></span> BOGOTÁ <span class="branch-divider">—</span> OPERACIONES</div>
+    <nav class="main-nav" id="main-nav" aria-label="Navegación principal" hidden></nav>
+    <div class="header-clock" id="header-clock" hidden><span class="clock-dot"></span><span id="current-time">--:--</span><span class="clock-label">EN VIVO</span></div>
+    <button class="team-access-button" id="team-access-button" type="button">Acceso Equipo</button>
+    <button class="reset-button" id="reset-demo-data" type="button" aria-label="Restablecer datos de prueba" title="Restablecer datos de prueba" hidden><span aria-hidden="true">↻</span><span>Reset datos</span></button>
+  </header>
+
+  <main class="site-main">
+    <section class="brand-cover" id="brand-cover" aria-label="Duke's Barber Club en Bogotá">
+      <div class="brand-cover-art">
+        <img src="assets/dukeslogoeditable.svg.svg" data-logo-fallback="assets/LOGO%20GRIS.png" alt="Duke's Barber Club">
+      </div>
+      <span>BOGOTÁ · COLOMBIA</span>
+    </section>
+    <div class="app-shell">
+    <section class="view" id="view-agenda" aria-labelledby="agenda-title">
+      <div class="page-heading agenda-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> OPERACIÓN DEL CLUB</div>
+          <h1 id="agenda-title">Agenda <span class="heading-muted">/</span> <span id="agenda-date-label"></span></h1>
+          <p class="page-subtitle">Control de turnos, barberos y servicio en tiempo real.</p>
+        </div>
+        <div class="heading-actions">
+          <div class="date-control">
+            <button type="button" class="icon-button" id="previous-day" aria-label="Día anterior">←</button>
+            <input id="agenda-date" type="date" aria-label="Fecha de la agenda">
+            <button type="button" class="icon-button" id="next-day" aria-label="Día siguiente">→</button>
+            <button type="button" class="today-button" id="today-button">HOY</button>
+          </div>
+          <button type="button" class="button button-primary" id="open-walkin">＋ <span>Nueva cita</span></button>
+        </div>
+      </div>
+      <div class="agenda-legend" aria-label="Estados de citas">
+        <span><i class="legend-dot status-pending"></i>Pendiente</span>
+        <span><i class="legend-dot status-chair"></i>En silla</span>
+        <span><i class="legend-dot status-completed"></i>Completada</span>
+        <span><i class="legend-dot status-cancelled"></i>No asistió / Cancelada</span>
+        <span class="legend-hours">HORARIO · 9:00 AM — 8:00 PM</span>
+      </div>
+      <section class="admin-alert-panel" id="admin-alert-panel" aria-label="Aprobaciones y alertas" hidden>
+        <div class="admin-alert-heading"><h2>Adicionales por aprobar</h2><span class="approval-count" id="approval-count">0</span></div>
+        <div id="addition-approval-list" class="approval-list"></div>
+        <div class="ready-payment-alert" id="ready-payment-alert" role="status" hidden></div>
+        <div id="admin-space-reservations" class="admin-space-reservations"></div>
+      </section>
+      <div id="agenda-board" class="agenda-board" aria-live="polite"></div>
+      <div class="agenda-footer"><span class="live-dot"></span> Agenda sincronizada en este dispositivo <span class="footer-divider">·</span> Los cambios se guardan automáticamente</div>
+    </section>
+
+    <section class="view active" id="view-reservas" aria-labelledby="reservas-title">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> RESERVA EN LÍNEA</div>
+          <h1 id="reservas-title">Tu próximo corte <span class="heading-muted">empieza aquí.</span></h1>
+          <p class="page-subtitle">Elige tu servicio, encuentra tu horario y déjanos el resto.</p>
+        </div>
+        <span class="booking-open"><i class="live-dot"></i> RESERVAS ABIERTAS</span>
+      </div>
+      <div class="booking-layout">
+        <div class="booking-main">
+          <div class="booking-step">
+            <div class="step-index">01</div>
+            <div class="step-content">
+              <div class="step-heading"><div><h2>Elige tu servicio</h2><p>Un buen corte comienza con el servicio correcto.</p></div><span class="step-optional">REQUERIDO</span></div>
+              <div class="service-grid" id="service-grid"></div>
+            </div>
+          </div>
+          <div class="booking-step">
+            <div class="step-index">02</div>
+            <div class="step-content">
+              <div class="step-heading"><div><h2>Elige tu barbero</h2><p>Buenas manos. Elige las tuyas.</p></div><span class="step-optional">REQUERIDO</span></div>
+              <div class="barber-options" id="booking-barbers"></div>
+            </div>
+          </div>
+          <section class="barber-profile-section" aria-labelledby="barber-profiles-title">
+            <div class="step-heading"><div><h2 id="barber-profiles-title">Conoce a nuestros barberos</h2><p>Estilo, experiencia y atención personalizada.</p></div></div>
+            <div class="barber-profiles" id="barber-profiles"></div>
+          </section>
+          <div class="booking-step">
+            <div class="step-index">03</div>
+            <div class="step-content">
+              <div class="step-heading"><div><h2>Fecha y hora</h2><p>Selecciona un horario disponible.</p></div><span class="step-optional">REQUERIDO</span></div>
+              <label class="date-field">FECHA<input type="date" id="booking-date"></label>
+              <div class="slot-heading"><span>HORARIOS DISPONIBLES</span><span class="slot-zone">HORA LOCAL · BOGOTÁ</span></div>
+              <div class="time-slots" id="time-slots"><span class="empty-slots">Elige un servicio para ver los horarios.</span></div>
+              <p class="slot-feedback" id="slot-feedback" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="booking-step">
+            <div class="step-index">04</div>
+            <div class="step-content">
+              <div class="step-heading"><div><h2>¿Quién viene?</h2><p>Te enviaremos los detalles por WhatsApp.</p></div><span class="step-optional">REQUERIDO</span></div>
+              <form id="booking-form" class="customer-form">
+                <label>NOMBRE COMPLETO<input name="name" autocomplete="name" placeholder="Tu nombre y apellido" required maxlength="70"></label>
+                <label>WHATSAPP<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="300 123 4567" required maxlength="20"></label>
+                <p class="vip-booking-status" id="booking-vip-status" aria-live="polite">Escribe tu WhatsApp para consultar tu Membresía VIP.</p>
+                <button class="button button-primary button-wide" type="submit">Confirmar reserva <span aria-hidden="true">→</span></button>
+                <p class="form-note">Al continuar, confirmas tu cita y podrás compartirla por WhatsApp.</p>
+              </form>
+            </div>
+          </div>
+          <div id="booking-confirmation" class="confirmation-card" hidden aria-live="polite"></div>
+        </div>
+        <aside class="booking-aside">
+          <img class="aside-logo" src="assets/dukeslogoeditable.svg.svg" data-logo-fallback="assets/LOGO%20GRIS.png" alt="Duke's Barber Club">
+          <div class="aside-detail"><span>01 — EXPERIENCIA</span><p>Precisión, estilo y atención a cada detalle. Tu silla te espera.</p></div>
+          <div class="aside-detail"><span>02 — UBICACIÓN</span><p>Bogotá, Colombia · Dirección por confirmar</p></div>
+        </aside>
+      </div>
+      <section class="public-store" aria-labelledby="public-store-title">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> PRODUCTOS · TIENDA</div><h2 id="public-store-title">Llévate el cuidado a casa.</h2><p class="page-subtitle">Compra con saldo COP o reserva para recoger y pagar en sede.</p></div>
+        </div>
+        <div class="public-product-grid" id="public-products"></div>
+        <section class="public-cart" aria-labelledby="public-cart-title">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> COMPRA INTERNA</div><h3 id="public-cart-title">Tu carrito</h3></div><span class="cart-count" id="cart-count">0 productos</span></div>
+          <div id="public-cart-items" class="public-cart-items"></div>
+          <div class="cart-checkout-row"><strong id="cart-total">$ 0</strong><button type="button" class="button button-primary" id="checkout-cart" disabled>Continuar al pago</button></div>
+        </section>
+      </section>
+      <section class="panel public-branches-panel" aria-labelledby="public-branches-title">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> UBICACIONES</div><h2 id="public-branches-title">Mapa de sedes</h2><p class="page-subtitle">Consulta las sedes y ordénalas por cercanía desde tu ubicación.</p></div><button type="button" class="button button-outline" id="use-my-location">Ordenar por cercanía</button></div>
+        <p id="branch-location-status" class="branch-location-status" aria-live="polite"></p>
+        <div id="branch-list" class="branch-list"></div>
+      </section>
+      <section class="panel public-vip-panel" aria-labelledby="public-vip-title">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CUENTA DUKE'S</div><h2 id="public-vip-title">Iniciar sesión</h2><p class="page-subtitle">Accede a tu saldo COP, beneficios VIP e historial con una cuenta habilitada en Recepción.</p></div></div>
+        <form id="client-auth-form" class="client-auth-form">
+          <label>WHATSAPP<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" maxlength="20" required></label>
+          <label>CONTRASEÑA<input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+          <button type="submit" class="button button-outline" id="client-auth-submit">Iniciar sesión</button>
+          <p class="form-note full-width">Las cuentas nuevas se crean exclusivamente desde Administración.</p>
+        </form>
+        <p id="client-auth-status" class="client-auth-status" role="status" aria-live="polite">Tu información solo se muestra después de iniciar sesión.</p>
+        <div id="client-account-content" class="client-account-content" hidden></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-barbero" aria-labelledby="barber-workspace-title">
+      <div class="page-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> ESPACIO DE BARBERO</div><h1 id="barber-workspace-title">Mis citas <span class="heading-muted">/</span> <span id="barber-name-label"></span></h1><p class="page-subtitle">Consulta tus turnos, notas de clientes y existencias de tu puesto.</p></div>
+      </div>
+      <div class="barber-workspace">
+        <section class="panel barber-appointments-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> AGENDA PERSONAL</div><h2>Mis citas</h2></div></div>
+          <div id="barber-appointments" class="barber-appointments"></div>
+        </section>
+        <section class="panel barber-station-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> MI PUESTO</div><h2>Existencias</h2></div></div>
+          <div id="barber-station" class="barber-station"></div>
+        </section>
+      </div>
+      <div class="barber-wallet-row">
+        <section class="panel barber-wallet-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CARTERA DEL BARBERO</div><h2 id="barber-wallet-balance">Saldo</h2><p class="page-subtitle" id="barber-wallet-blocked">Saldo bloqueado · $0</p><p class="page-subtitle" id="barber-settlement-estimate">Por liquidar · $0</p><p class="page-subtitle">Saldo mínimo operativo: $1.000 COP.</p></div><button type="button" class="button button-outline" id="barber-balance-recharge">Recargar saldo</button></div>
+          <div id="barber-balance-movements" class="balance-movement-list"></div>
+          <div id="barber-liquidation-history" class="balance-movement-list"></div>
+        </section>
+        <section class="panel barber-coworking-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> COWORKING</div><h2>Reservar espacio</h2><p class="page-subtitle">Contenido y asesoría · 60 minutos · equipos opcionales.</p></div><button type="button" class="button button-primary" id="barber-space-booking">Nueva reserva</button></div>
+          <div id="barber-space-reservations" class="space-reservation-list"></div>
+        </section>
+      </div>
+      <section class="panel barber-profile-editor-panel">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PERFIL PROFESIONAL</div><h2>Mi perfil público</h2><p class="page-subtitle">Actualiza tu especialidad, biografía e imágenes de trabajos.</p></div></div>
+        <div id="barber-profile-editor"></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-caja" aria-labelledby="caja-title">
+      <div class="page-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> CONTROL FINANCIERO</div><h1 id="caja-title">Caja <span class="heading-muted">/</span> <span id="cash-date-label"></span></h1><p class="page-subtitle">Ingresos, movimientos y liquidación del equipo.</p></div>
+        <button type="button" class="button button-outline" id="open-expense">− <span>Registrar gasto</span></button>
+      </div>
+      <div class="metric-grid" id="cash-metrics"></div>
+      <div class="cash-content">
+        <section class="panel movement-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> REGISTRO DEL DÍA</div><h2>Movimientos</h2></div><label class="filter-label">BARBERO<select id="cash-barber-filter"><option value="all">Todos</option></select></label></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>HORA</th><th>DETALLE</th><th>BARBERO</th><th>MÉTODO</th><th class="align-right">VALOR</th><th>ACCIÓN</th></tr></thead><tbody id="movement-rows"></tbody></table></div>
+          <div id="movement-empty" class="empty-state" hidden>No hay movimientos registrados para este filtro.</div>
+        </section>
+        <section class="panel settlement-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CIERRE DE TURNO</div><h2>Liquidación</h2></div><span class="commission-badge">50% SERVICIOS · PRODUCTOS POR UNIDAD</span></div>
+          <div class="settlement-note">Los servicios liquidan 50/50; los productos usan comisión fija por unidad. Los gastos se cubren con la parte de la barbería y no reducen lo ganado por cada barbero.</div>
+          <div id="settlement-list" class="settlement-list"></div>
+          <div class="settlement-total"><span>TOTAL A LIQUIDAR BARBEROS</span><strong id="settlement-total-value"></strong></div>
+          <div id="barbershop-close" class="barbershop-close"></div>
+        </section>
+      </div>
+      <section class="panel product-sales-panel">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> VITRINA · HISTORIAL</div><h2>Ventas de productos</h2></div></div>
+        <div class="table-wrap">
+          <table class="data-table"><thead><tr><th>FECHA</th><th>PRODUCTO</th><th>BARBERO</th><th>UNIDADES</th><th class="align-right">VENTA</th><th class="align-right">COMISIÓN</th></tr></thead><tbody id="product-sales-rows"></tbody></table>
+        </div>
+        <div id="product-sales-empty" class="empty-state" hidden>No hay ventas de productos para este filtro.</div>
+      </section>
+      <section class="panel store-orders-panel">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> TIENDA · RECOGIDA EN SEDE</div><h2>Pedidos pendientes</h2></div></div>
+        <div id="store-orders-list" class="store-orders-list"></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-liquidaciones" aria-labelledby="liquidaciones-title">
+      <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ADMINISTRACIÓN · PAGOS</div><h1 id="liquidaciones-title">Liquidaciones</h1><p class="page-subtitle">Prepara, registra y consulta los cierres de cada barbero en COP.</p></div></div>
+      <section class="panel liquidation-preview-panel">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CORTE ACTUAL</div><h2>Vista previa de pago</h2></div></div>
+        <div id="liquidation-preview" class="liquidation-preview"></div>
+      </section>
+      <section class="panel liquidation-history-panel">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> HISTORIAL AUDITADO</div><h2>Comprobantes</h2></div></div>
+        <div id="liquidation-history" class="liquidation-history"></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-clientes" aria-labelledby="clientes-title">
+      <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> RELACIÓN CON EL CLIENTE</div><h1 id="clientes-title">Directorio <span class="heading-muted">/</span> Clientes</h1><p class="page-subtitle">Cada visita deja su marca. Recuerda los detalles que importan.</p></div><div class="client-count" id="client-count"></div></div>
+      <section class="panel admin-client-create-panel" aria-labelledby="admin-client-create-title">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ALTA INTERNA</div><h2 id="admin-client-create-title">Crear cuenta de cliente</h2><p class="page-subtitle">Genera credenciales iniciales para que el cliente inicie sesión en la vista pública.</p></div></div>
+        <form id="admin-client-create-form" class="client-auth-form">
+          <label>NOMBRE COMPLETO<input name="name" type="text" maxlength="70" autocomplete="name" required></label>
+          <label>WHATSAPP<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" maxlength="20" required></label>
+          <label>CONTRASEÑA INICIAL<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+          <button type="submit" class="button button-primary">Crear cuenta</button>
+          <p class="form-note full-width">El alta no modifica el saldo ni el nivel VIP existentes.</p>
+        </form>
+      </section>
+      <div class="crm-layout">
+        <section class="panel client-list-panel">
+          <label class="search-field"><span aria-hidden="true">⌕</span><input id="client-search" type="search" placeholder="Buscar por nombre o teléfono..." aria-label="Buscar clientes"></label>
+          <div class="client-list" id="client-list"></div>
+          <div id="client-empty" class="empty-state" hidden>No hay clientes que coincidan con la búsqueda.</div>
+        </section>
+        <section class="panel client-profile-panel" id="client-profile"><div class="profile-placeholder"><span>✳</span><h2>Elige un cliente</h2><p>Consulta su historial y guarda sus preferencias de corte para la próxima visita.</p></div></section>
+      </div>
+    </section>
+
+    <section class="view" id="view-inventario" aria-labelledby="inventory-title">
+      <div class="page-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> CONTROL OPERATIVO</div><h1 id="inventory-title">Inventario <span class="heading-muted">/</span> Puestos y ventas</h1><p class="page-subtitle">Vitrina, consumibles por servicio y equipos del local.</p></div>
+        <button type="button" class="button button-primary" id="open-product-sale">＋ <span>Registrar venta</span></button>
+      </div>
+      <div class="inventory-layout">
+        <section class="panel inventory-product-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> VITRINA</div><h2>Productos para venta</h2></div></div>
+          <div class="table-wrap">
+            <table class="data-table"><thead><tr><th>PRODUCTO</th><th>STOCK</th><th>PRECIO</th><th>COMISIÓN / UNIDAD</th><th>ACCIÓN</th></tr></thead><tbody id="inventory-products"></tbody></table>
+          </div>
+        </section>
+        <section class="panel station-panel">
+          <div class="panel-heading station-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> INVENTARIO POR PUESTO</div><h2>Dotación y existencias</h2></div>
+            <div class="station-controls"><label for="station-barber-select">PUESTO</label><select id="station-barber-select"></select><button type="button" class="button button-outline" id="open-replenish">Reponer puesto</button></div>
+          </div>
+          <div id="station-alert" class="station-alert" role="status"></div>
+          <div class="table-wrap">
+            <table class="data-table"><thead><tr><th>ARTÍCULO</th><th>TIPO</th><th>UNIDADES</th><th>ESTADO</th></tr></thead><tbody id="station-inventory-rows"></tbody></table>
+          </div>
+        </section>
+        <section class="panel consumption-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CONSUMO AUTOMÁTICO</div><h2>Consumos por servicio</h2><p class="page-subtitle">Inicia en cero y configura las unidades a descontar al completar una cita.</p></div><button type="button" class="button button-primary" id="save-consumption">Guardar consumos</button></div>
+          <div class="table-wrap" id="consumption-grid"></div>
+          <p class="inventory-help">Las herramientas de puesto no se descuentan. El adicional en silla se aplica desde el formulario de cobro.</p>
+        </section>
+        <section class="panel equipment-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ACTIVOS DEL LOCAL</div><h2>Máquinas y equipos</h2><p class="page-subtitle">Control de estado y observaciones; no se descuentan por servicio.</p></div></div>
+          <div class="table-wrap">
+            <table class="data-table equipment-table"><thead><tr><th>EQUIPO</th><th>ESTADO</th><th>ASIGNADO A</th><th>OBSERVACIONES</th></tr></thead><tbody id="equipment-rows"></tbody></table>
+          </div>
+        </section>
+        <section class="panel service-pricing-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CATÁLOGO DE SERVICIOS</div><h2>Tarifas vigentes</h2><p class="page-subtitle">Los cambios se aplican a nuevas reservas y cobros; las comisiones siguen en 50/50.</p></div></div>
+          <form id="service-pricing-form" class="service-pricing-form">
+            <div class="service-pricing-grid" id="service-pricing-fields"></div>
+            <button type="submit" class="button button-primary">Guardar tarifas</button>
+          </form>
+        </section>
+        <section class="panel access-settings-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CUENTAS DEL EQUIPO</div><h2>Acceso y credenciales</h2><p class="page-subtitle">Actualiza la contraseña de administración y el PIN personal de cada barbero.</p></div></div>
+          <form id="access-settings-form" class="access-settings-form">
+            <label>CONTRASEÑA DE ADMINISTRACIÓN<input name="adminPassword" type="password" minlength="6" autocomplete="new-password" required></label>
+            <div class="access-pin-grid" id="access-pin-grid"></div>
+            <p class="inventory-help">En esta versión local las credenciales controlan la interfaz, pero no protegen los datos frente a quien inspeccione el navegador. Para autenticación segura se necesita un backend.</p>
+            <button type="submit" class="button button-primary">Guardar credenciales</button>
+          </form>
+        </section>
+        <section class="panel balance-admin-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CARTERA DEL EQUIPO</div><h2>Recargas en COP</h2><p class="page-subtitle">El saldo disponible se administra en pesos colombianos.</p></div></div>
+          <div id="admin-balance-wallets" class="admin-balance-wallets"></div>
+        </section>
+        <section class="panel barber-profile-admin-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EQUIPO</div><h2>Perfiles públicos y ciclos</h2><p class="page-subtitle">Administra fotos locales, especialidades, biografías y periodicidad de liquidación.</p></div></div>
+          <div id="admin-barber-profiles" class="admin-barber-profiles"></div>
+        </section>
+        <section class="panel branch-admin-panel">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> SEDES</div><h2>Direcciones y coordenadas</h2><p class="page-subtitle">Las coordenadas se usan para enlaces de mapa y orden por cercanía.</p></div></div>
+          <div id="admin-branch-list" class="admin-branch-list"></div>
+          <form id="branch-form" class="branch-form">
+            <label>NOMBRE<input name="name" maxlength="70" required></label>
+            <label>DIRECCIÓN<input name="address" maxlength="160" required></label>
+            <label>LATITUD<input name="latitude" type="number" step="0.000001" min="-90" max="90" required></label>
+            <label>LONGITUD<input name="longitude" type="number" step="0.000001" min="-180" max="180" required></label>
+            <button type="submit" class="button button-primary">Agregar sede afiliada</button>
+          </form>
+        </section>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="close-modal" aria-label="Cerrar">×</button>
+      <div class="eyebrow"><span class="eyebrow-line"></span><span id="modal-eyebrow">NUEVA OPERACIÓN</span></div>
+      <h2 id="modal-title"></h2>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="access-backdrop" hidden>
+    <section class="modal access-modal" role="dialog" aria-modal="true" aria-labelledby="access-title">
+      <button type="button" class="modal-close" id="close-access-modal" aria-label="Cerrar">×</button>
+      <div class="eyebrow"><span class="eyebrow-line"></span> DUKE'S BARBER CLUB</div>
+      <h2 id="access-title">Acceso Equipo</h2>
+      <form id="access-form" class="modal-form">
+        <label class="full-width">TIPO DE ACCESO<select name="role"><option value="admin">Administrador / Recepción</option><option value="barber">Barbero</option></select></label>
+        <label class="full-width" data-admin-credential>CONTRASEÑA DE ADMINISTRACIÓN<input name="adminPassword" type="password" autocomplete="current-password"></label>
+        <label class="full-width" data-barber-credential hidden>BARBERO<select name="barberId"></select></label>
+        <label class="full-width" data-pin-credential hidden>PIN DE 4 DÍGITOS<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code"></label>
+        <button type="submit" class="button button-primary full-width">Ingresar <span>→</span></button>
+        <p class="access-error" id="access-error" role="alert" hidden></p>
+      </form>
+    </section>
+  </div>
+  <button class="install-app-button" id="install-app-button" type="button" hidden>Instalar App</button>
+  <div class="install-guide" id="install-guide" role="dialog" aria-modal="true" aria-labelledby="install-guide-title" aria-describedby="install-guide-description" hidden>
+    <section class="install-guide-card">
+      <button class="install-guide-close" id="close-install-guide" type="button" aria-label="Cerrar guía">×</button>
+      <div class="eyebrow"><span class="eyebrow-line"></span> DUKE'S BARBER CLUB</div>
+      <h2 id="install-guide-title">Agregar a inicio</h2>
+      <p id="install-guide-description">En Safari, toca <strong>Compartir</strong> y luego elige <strong>Agregar a inicio</strong> para instalar la app.</p>
+    </section>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
